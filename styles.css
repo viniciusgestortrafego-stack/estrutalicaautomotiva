@@ -319,3 +319,8 @@ body:has(.lead-modal[open]){overflow:hidden}
 .footer-bottom .sep{margin:0 6px;opacity:.6}
 .credit{text-decoration:underline;text-underline-offset:3px}
 .credit:hover{color:var(--orange)}
+/* Foto horizontal inteira no card, com o próprio cenário desfocado preenchendo o espaço */
+.project.fit-whole{position:relative}
+.project.fit-whole::before{content:"";position:absolute;left:-30px;right:-30px;top:-30px;height:500px;background:url('assets/rack-industrial.jpg') center/cover;filter:blur(22px) brightness(.95)}
+.project.fit-whole img{position:relative;object-fit:contain}
+.project.fit-whole .project-body{position:relative;background:var(--paper)}
