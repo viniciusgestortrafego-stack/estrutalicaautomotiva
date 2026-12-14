@@ -122,12 +122,16 @@ form>label{margin-bottom:18px}
 .cf-dots{display:flex;justify-content:center;gap:10px;margin-top:22px}
 .cf-dot{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:var(--ink);opacity:.25;cursor:pointer;transition:opacity .2s,transform .2s}
 .cf-dot[aria-current="true"]{opacity:1;transform:scale(1.25)}
-.products-foot{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 20px;margin:44px auto 0;max-width:none;font-weight:700;font-size:18px;text-align:center}
 @keyframes cf-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Sem JavaScript: os cards viram uma faixa rolável */
 .cf:not(.cf-ready) .cf-stage{display:flex;gap:16px;overflow-x:auto;height:auto;padding-bottom:6px}
 .cf:not(.cf-ready) .cf-card{position:static;flex:none}
 .cf:not(.cf-ready) .cf-nav,.cf:not(.cf-ready) .cf-dots{display:none}
+
+/* Botão do carrossel: principal chamada da página */
+.cf-caption .button{width:min(100%,380px);justify-content:space-between;padding:21px 28px;font-size:17px;border-radius:3px;box-shadow:0 10px 26px rgba(236,138,44,.38)}
+.cf-caption .button:hover{box-shadow:0 14px 30px rgba(236,138,44,.5)}
+.cf-caption .button svg{width:26px;height:26px}
 
 /* Como funciona */
 .process{background:var(--paper)}
@@ -213,7 +217,7 @@ footer{background:var(--ink);color:var(--on-dark-muted)}
 .section-head{margin-bottom:28px}
 .header-inner{min-height:76px;gap:10px}
 .wm-img{width:150px}
-.header .button{font-size:11px;gap:8px;padding:10px;white-space:nowrap}
+.header .button{font-size:11px;gap:8px;padding:9px 10px;line-height:1.25;text-align:left;max-width:176px}
 .header .button svg{width:17px;height:17px}
 .hero-grid{padding-top:34px;padding-bottom:34px;gap:30px}
 .hero h1{font-size:38px}
@@ -235,8 +239,7 @@ h2{font-size:34px}
 .cf-nav{width:40px;height:40px;margin-top:-20px}
 .cf-captions{min-height:0}
 .cf-caption h3{font-size:27px}
-.products-foot{flex-direction:column;font-size:16px}
-.products-foot .button,.contact-actions .button{width:100%}
+.contact-actions .button{width:100%}
 .steps{gap:24px 16px}
 .steps span{font-size:34px}
 .steps h3{font-size:16px}
