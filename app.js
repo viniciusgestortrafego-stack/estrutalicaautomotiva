@@ -45,7 +45,7 @@ function buildSummary(values) {
   // Na mensagem do WhatsApp vai só o serviço escolhido; os dados de contato seguem apenas para a planilha de leads.
   const solucao = values.get('solucao');
   if (solucao === 'Agendar uma visita') return 'Olá, vi os anúncios e gostaria de agendar uma visita à Estrutálica.';
-  return `Olá, vi os anúncios e quero fazer um orçamento de: ${solucao}.`;
+  return `Olá, vi os anúncios e quero um projeto 3D gratuito e orçamento de: ${solucao}.`;
 }
 
 function setupForm(form) {
