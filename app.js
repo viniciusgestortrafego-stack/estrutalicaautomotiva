@@ -45,7 +45,7 @@ function buildSummary(values) {
   // Na mensagem do WhatsApp vai só o serviço escolhido; os dados de contato seguem apenas para a planilha de leads.
   const solucao = values.get('solucao');
   if (solucao === 'Agendar uma visita') return 'Olá, vi os anúncios e gostaria de agendar uma visita à Estrutálica.';
-  return `Olá, vi os anúncios e quero fazer um orçamento de: ${solucao}.`;
+  return `Olá, vi os anúncios e quero um projeto 3D gratuito e orçamento de: ${solucao}.`;
 }
 
 function setupForm(form) {
@@ -93,7 +93,112 @@ document.addEventListener('click', event => {
 });
 modal.querySelector('.modal-close').addEventListener('click', () => modal.close());
 modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
-document.querySelectorAll('[data-track="rota"]').forEach(link => link.addEventListener('click', () => track('rota_click', { cta_local: 'localizacao', unidade: link.dataset.unidade || 'guarulhos' })));
-document.querySelectorAll('.instagram').forEach(link => link.addEventListener('click', () => track('instagram_click', { cta_local: link.closest('footer') ? 'rodape' : 'localizacao' })));
-document.querySelectorAll('.footer-whatsapp').forEach(link => link.addEventListener('click', () => track('whatsapp_click', { cta_texto: link.textContent.trim(), cta_local: 'rodape', cta_destino: 'orcamento' })));
+document.querySelectorAll('[data-track="rota"]').forEach(link => link.addEventListener('click', () => track('rota_click', { cta_local: 'contato', unidade: link.dataset.unidade || 'guarulhos' })));
+document.querySelectorAll('.instagram').forEach(link => link.addEventListener('click', () => track('instagram_click', { cta_local: 'contato' })));
+document.querySelectorAll('.footer-whatsapp').forEach(link => link.addEventListener('click', () => track('whatsapp_click', { cta_texto: link.textContent.trim(), cta_local: 'contato', cta_destino: 'orcamento' })));
+// Carrossel coverflow dos produtos (porte para JavaScript puro do CoverflowCarousel: mesma física e mesmos parâmetros).
+function initCoverflow(root) {
+  const frame = root.querySelector('.cf-frame');
+  const stage = root.querySelector('.cf-stage');
+  const cards = Array.from(stage.children);
+  const captions = Array.from(root.querySelectorAll('.cf-caption'));
+  const dots = Array.from(root.querySelectorAll('.cf-dot'));
+  const count = cards.length;
+  if (!count) return;
+  const rotate = 44, depth = 0.6, falloff = 0.56, fade = 0.1, gap = 0.05;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pos = 0, target = 0, width = 0, raf = null, drag = null, selected = 0;
+
+  const indexAt = value => ((Math.round(value) % count) + count) % count;
+
+  function paint() {
+    if (!width) return;
+    const pitch = width * (1 + gap);
+    cards.forEach((card, index) => {
+      // Dá a volta pelo caminho mais curto: o carrossel é um anel, sem clonar cartões.
+      let offset = index - pos;
+      offset = ((offset % count) + count) % count;
+      if (offset > count / 2) offset -= count;
+      const distance = Math.abs(offset);
+      const ramp = Math.pow(distance, falloff);
+      const tilt = Math.min(rotate * ramp, 82) * Math.sign(offset);
+      card.style.transform = `translateX(calc(-50% + ${offset * pitch}px)) translateZ(${-depth * width * ramp}px) rotateY(${-tilt}deg)`;
+      const edge = Math.min(1, Math.max(0, count / 2 - distance));
+      card.style.opacity = String(Math.max(0, 1 - fade * distance) * edge);
+      card.style.zIndex = String(100 - Math.round(distance));
+    });
+  }
+
+  function select(index) {
+    if (index === selected) return;
+    selected = index;
+    captions.forEach((caption, i) => { caption.hidden = i !== index; });
+    dots.forEach((dot, i) => { if (i === index) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
+  }
+
+  function settle(to) {
+    if (raf !== null) cancelAnimationFrame(raf);
+    target = to;
+    select(indexAt(to));
+    if (reduceMotion) { pos = to; paint(); raf = null; return; }
+    const step = () => {
+      const remaining = target - pos;
+      if (Math.abs(remaining) < 0.0004) { pos = target; paint(); raf = null; return; }
+      pos += remaining * 0.16;
+      paint();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  const goTo = index => settle(index + Math.round((target - index) / count) * count);
+  const nudge = by => settle(Math.round(target) + by);
+
+  let downIndex = null, moved = 0;
+  frame.addEventListener('pointerdown', event => {
+    if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    const card = event.target.closest('.cf-card');
+    downIndex = card ? cards.indexOf(card) : null;
+    moved = 0;
+    frame.setPointerCapture(event.pointerId);
+    target = pos;
+    drag = { id: event.pointerId, x: event.clientX, pos, v: 0, t: performance.now() };
+  });
+  frame.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const pitch = width * (1 + gap);
+    if (!pitch) return;
+    moved = Math.max(moved, Math.abs(event.clientX - drag.x));
+    const now = performance.now();
+    const previous = pos;
+    pos = drag.pos - (event.clientX - drag.x) / pitch;
+    drag.v = ((pos - previous) / Math.max(now - drag.t, 1)) * 1000;
+    drag.t = now;
+    select(indexAt(pos));
+    paint();
+  });
+  const endDrag = event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const flick = drag.v;
+    drag = null;
+    // Toque simples (sem arrastar) em um cartão leva esse cartão ao centro.
+    if (moved < 6 && downIndex !== null) { goTo(downIndex); return; }
+    settle(Math.round(pos + Math.max(-2, Math.min(2, flick * 0.18))));
+  };
+  frame.addEventListener('pointerup', endDrag);
+  frame.addEventListener('pointercancel', endDrag);
+  frame.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); nudge(-1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); nudge(1); }
+  });
+  root.querySelector('.cf-prev').addEventListener('click', () => nudge(-1));
+  root.querySelector('.cf-next').addEventListener('click', () => nudge(1));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => goTo(index)));
+
+  const measure = () => { width = cards[0].offsetWidth; paint(); };
+  root.classList.add('cf-ready');
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(frame); else window.addEventListener('resize', measure);
+}
+document.querySelectorAll('.cf').forEach(initCoverflow);
 document.querySelector('#year').textContent = new Date().getFullYear();
