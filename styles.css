@@ -198,6 +198,13 @@ details p{padding:0 40px 22px 0;color:var(--muted)}
 .map iframe{width:100%;height:100%;border:0;display:block}
 
 /* Rodapé */
+.footer-top{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;padding:64px 0 56px}
+.footer-top img{width:100%;height:auto;aspect-ratio:4/3;border-radius:3px}
+.footer-about .eyebrow{color:var(--orange)}
+.footer-about h2{color:var(--paper);font-size:clamp(32px,3.4vw,46px)}
+.footer-about p:not(.eyebrow){color:var(--on-dark);margin:16px 0 26px}
+@media(max-width:800px){.footer-top{grid-template-columns:1fr;gap:28px;padding:44px 0 36px}.footer-top img{aspect-ratio:16/10}}
+@media(max-width:600px){.footer-about h2{font-size:32px}.footer-about .button{width:100%}}
 footer{background:var(--ink);color:var(--on-dark-muted)}
 .footer-bottom{display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-top:1px solid var(--ink-line);font-size:12px}
 .footer-bottom .sep{margin:0 6px;opacity:.6}
