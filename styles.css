@@ -155,8 +155,17 @@ form>label{margin-bottom:18px}
 .review figcaption small{grid-column:2;font-weight:400;font-size:12px;color:var(--muted)}
 .avatar{grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:700}
 
+/* Clientes atendidos */
+.clients{background:var(--paper)}
+.logos{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.logo-tile{display:grid;place-items:center;width:calc((100% - 80px) / 6);min-width:150px;height:104px;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:3px}
+.logo-tile img{width:auto;height:auto;max-width:132px;max-height:60px;filter:grayscale(1);opacity:.78;transition:filter .25s,opacity .25s}
+.logo-tile:hover img{filter:none;opacity:1}
+@media(max-width:800px){.logo-tile{width:calc((100% - 32px) / 3);min-width:0}}
+@media(max-width:600px){.logos{gap:10px}.logo-tile{width:calc((100% - 20px) / 3);height:76px;padding:12px}.logo-tile img{max-width:84px;max-height:44px}}
+
 /* Perguntas frequentes */
-.faq{background:var(--paper)}
+.faq{background:var(--soft)}
 .faq-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:80px;align-items:start}
 details{border-bottom:1px solid var(--line-strong)}
 details:first-child{border-top:1px solid var(--line-strong)}
